@@ -56,6 +56,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
       - name: Restore signing keystore
         run: |
@@ -76,8 +78,25 @@ jobs:
 
       - name: Build standalone debug APK
         run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon --stacktrace
+          if [ ! -f .env.example ]; then
+            touch .env.example
+          fi
+          java -version
+          if command -v gradle >/dev/null 2>&1; then
+            GRADLE_CMD="gradle"
+          else
+            chmod +x gradlew
+            GRADLE_CMD="./gradlew"
+          fi
+          "$GRADLE_CMD" --version
+          "$GRADLE_CMD" :app:assembleDebug \
+            --no-daemon \
+            --no-configuration-cache \
+            --max-workers=2 \
+            -Dorg.gradle.jvmargs="-Xmx3g -Dfile.encoding=UTF-8" \
+            --stacktrace \
+            --console=plain
+          test -f app/build/outputs/apk/debug/app-debug.apk
           mkdir -p dist
           cp app/build/outputs/apk/debug/app-debug.apk dist/Nowly.apk
           ls -lh dist/Nowly.apk
