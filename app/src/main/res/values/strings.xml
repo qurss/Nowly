@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Nowly</string>
+    <string name="tagline">What are you doing right now?</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="auth_subtitle">Spontaneous daily check-ins for your closest circle. No feeds, no likes, just real moments.</string>
+    <string name="nav_now">Now</string>
+    <string name="nav_history">History</string>
+    <string name="nav_chats">Chats</string>
+    <string name="nav_circle">Circle</string>
+    <string name="nav_profile">Profile</string>
+    <string name="check_in_now">Check in now</string>
+    <string name="check_in_prompt_title">What are you doing right now?</string>
+    <string name="skip_check_in">Skip check-in</string>
+    <string name="send_check_in">Share check-in</string>
+    <string name="status_not_responded">Not responded</string>
+    <string name="status_skipped">Skipped</string>
+    <string name="status_active">Just now</string>
+    <string name="notification_channel_checkins">Spontaneous Check-ins</string>
+    <string name="notification_channel_messages">Messages</string>
+</resources>

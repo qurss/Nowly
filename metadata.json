@@ -1,0 +1,6 @@
+{
+  "name": "Nowly",
+  "description": "Private, spontaneous daily activity check-ins and real-time messaging for close friends.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

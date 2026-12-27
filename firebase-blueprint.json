@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public-to-signed-in Nowly user profile without PII",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID" },
+        "username": { "type": "string", "description": "Unique lowercase username (3-30 chars)" },
+        "displayName": { "type": "string", "description": "Display name (1-50 chars)" },
+        "bio": { "type": "string", "description": "Short bio (0-160 chars)" },
+        "avatarBase64": { "type": "string", "description": "Optional compressed JPEG avatar base64" },
+        "avatarColorHex": { "type": "string", "description": "Accent color hex for fallback avatar" },
+        "privateAccount": { "type": "boolean", "description": "Whether account limits discoverability" },
+        "lastCheckInAt": { "type": "string", "format": "date-time", "description": "Timestamp of latest check-in" },
+        "lastCheckInSummary": { "type": "string", "description": "Optional short preview" },
+        "pendingPromptDeadlineAt": { "type": "string", "format": "date-time", "description": "Optional active prompt deadline" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "username", "displayName", "bio", "avatarColorHex", "privateAccount", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Maps unique lowercase username to owning UID for exact lookup",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Owning Firebase Auth UID" },
+        "username": { "type": "string", "description": "Lowercase username matching document ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "PrivateUserDoc": {
+      "title": "PrivateUserDoc",
+      "description": "Owner-only PII, notification schedule, and privacy preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "randomCheckInsEnabled": { "type": "boolean" },
+        "randomPerDay": { "type": "integer" },
+        "fixedIntervalEnabled": { "type": "boolean" },
+        "intervalMinutes": { "type": "integer" },
+        "activeStartMinutes": { "type": "integer" },
+        "activeEndMinutes": { "type": "integer" },
+        "quietHoursEnabled": { "type": "boolean" },
+        "quietStartMinutes": { "type": "integer" },
+        "quietEndMinutes": { "type": "integer" },
+        "activeDays": { "type": "array" },
+        "customTimesMinutes": { "type": "array" },
+        "notificationSound": { "type": "string", "enum": ["default", "gentle", "bright", "silent"] },
+        "vibrationEnabled": { "type": "boolean" },
+        "defaultAudience": { "type": "string", "enum": ["mutuals", "friends", "selected", "private"] },
+        "selectedFriendUids": { "type": "array" },
+        "darkModePreference": { "type": "string", "enum": ["system", "light", "dark"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "createdAt", "updatedAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Directed follow edge; mutual when both directions exist",
+      "type": "object",
+      "properties": {
+        "followerId": { "type": "string" },
+        "followedId": { "type": "string" },
+        "participants": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerId", "followedId", "participants", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request separate from mutual following",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "toUid": { "type": "string" },
+        "participants": { "type": "array" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "toUid", "participants", "status", "createdAt", "updatedAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Canonical undirected accepted friendship",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "createdBy", "createdAt"]
+    },
+    "CheckIn": {
+      "title": "CheckIn",
+      "description": "Spontaneous or scheduled activity check-in with per-item ACL",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "promptId": { "type": "string" },
+        "status": { "type": "string", "enum": ["responded", "skipped", "not_responded"] },
+        "emoji": { "type": "string" },
+        "text": { "type": "string" },
+        "mediaId": { "type": "string" },
+        "audienceType": { "type": "string", "enum": ["mutuals", "friends", "selected", "private"] },
+        "allowedViewerUids": { "type": "array" },
+        "promptedAt": { "type": "string", "format": "date-time" },
+        "deadlineAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "promptId", "status", "audienceType", "allowedViewerUids", "createdAt", "updatedAt"]
+    },
+    "MediaItem": {
+      "title": "MediaItem",
+      "description": "ACL-gated compressed JPEG photo or short AAC voice note stored in Firestore",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "kind": { "type": "string", "enum": ["photo", "voice"] },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "audio/mp4", "audio/3gpp"] },
+        "dataBase64": { "type": "string" },
+        "durationMs": { "type": "integer" },
+        "allowedViewerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "kind", "mimeType", "dataBase64", "allowedViewerUids", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Private 1:1 or group conversation with member ACL",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "adminUids": { "type": "array" },
+        "createdBy": { "type": "string" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageKind": { "type": "string", "enum": ["text", "photo", "voice"] },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "memberUids", "adminUids", "createdBy", "readByUids", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Real-time text, photo, or voice message with denormalized memberUids",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "kind": { "type": "string", "enum": ["text", "photo", "voice"] },
+        "text": { "type": "string" },
+        "mediaId": { "type": "string" },
+        "voiceDurationMs": { "type": "integer" },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "senderId", "memberUids", "kind", "readByUids", "createdAt"]
+    },
+    "Block": {
+      "title": "Block",
+      "description": "Directional block record preventing follows and requests",
+      "type": "object",
+      "properties": {
+        "blockerId": { "type": "string" },
+        "blockedId": { "type": "string" },
+        "participants": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockerId", "blockedId", "participants", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User or activity abuse report",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "reportedUid": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "checkinId": { "type": "string" },
+        "status": { "type": "string", "enum": ["submitted"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "reportedUid", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public-to-signed-in user profiles (no PII)"
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase username lookup index"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateUserDoc" },
+      "description": "Owner-only PII, notification schedules, and privacy defaults"
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/Follow" },
+      "description": "Directed follow edges"
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Incoming and outgoing friend requests"
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Accepted undirected friendships"
+    },
+    "/checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/CheckIn" },
+      "description": "Spontaneous and scheduled activity check-ins with audience ACL"
+    },
+    "/media_items/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaItem" },
+      "description": "Compressed ACL-gated photo and voice message payloads"
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Direct and group chats"
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages inside conversations with denormalized memberUids"
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/Block" },
+      "description": "User block records"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Abuse and safety reports"
+    }
+  }
+}
